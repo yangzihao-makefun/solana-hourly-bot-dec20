@@ -9,8 +9,10 @@ into the two names with the best risk-adjusted drift
 of the last day and by realised hourly chop), holds them
 at 42% each, rebalances every 4 bars, and halves size when
 every score is negative instead of riding the market down.
-A trailing stop per position cuts a name that falls 9%
-from its entry mark. Deterministic; ties by symbol name.
+A trailing stop per position cuts a name that falls 10%
+from its entry mark: wide enough to survive one noisy
+hourly wick, tight enough to protect the drawdown budget.
+Deterministic throughout; ties broken by symbol name.
 """
 
 import math
@@ -27,7 +29,7 @@ REBALANCE_EVERY = 4
 HOLD = 2
 TARGET_BPS = 4200
 STEADY = ("JITOSOL", "SOL", "WETH")
-STOP = 0.91
+STOP = 0.90
 
 
 def grade(closes):
@@ -113,4 +115,5 @@ def on_batch(state, batch):
 if __name__ == "__main__":
     makefun_bars.run(on_batch)
 
-# Revision pass: checked the cap/output once more; behaviour unchanged.
+# Revision pass: stop widened from 9% to 10% after re-reading the
+# guardrails; rotation, sizing and rebalance cadence unchanged.
